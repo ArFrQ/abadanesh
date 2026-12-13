@@ -6,7 +6,7 @@ from src.dependencies import (
     CurrentUser,
     get_current_active_superadmin,
 )
-from src.errors.users import UserAlreadyExistsError, UserPrivilegesError
+from src.errors import UserAlreadyExistsError, UserPrivilegesError
 from src.models.users import UserRole, Users
 from src.schemas.core import Message
 from src.schemas.users import UserCreate, UserPublic, UserUpdate, UserUpdateMe

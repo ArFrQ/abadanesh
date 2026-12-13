@@ -1,7 +1,7 @@
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.errors.users import UserNotFoundError
+from src.errors import UserNotFoundError
 from src.models.users import Users
 from src.schemas.users import UserCreate, UserUpdate, UserUpdateMe
 from src.security import get_password_hash, verify_password

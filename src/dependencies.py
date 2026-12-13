@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src import security
 from src.config import settings
 from src.database import Session
-from src.errors.users import (
+from src.errors import (
     CredentialsValidationError,
     UserInactiveError,
     UserNotFoundError,

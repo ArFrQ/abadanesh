@@ -11,11 +11,21 @@ from src.database import Session
 from src.initial_data import create_tables, init_db
 from src.routers import login, users
 
-logging.basicConfig(
-    level=settings.log_level or "INFO",
-    format="%(levelname)s %(asctime)s - %(name)s : %(message)s",
-)
-logger = logging.getLogger(__name__)
+
+def _configure_logging() -> logging.Logger:
+    app_logger = logging.getLogger("src")
+    app_logger.setLevel(settings.log_level or "INFO")
+    app_logger.propagate = False
+    if not app_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(
+            logging.Formatter("%(levelname)s %(asctime)s - %(name)s : %(message)s")
+        )
+        app_logger.addHandler(handler)
+    return logging.getLogger(__name__)
+
+
+logger = _configure_logging()
 
 
 @asynccontextmanager

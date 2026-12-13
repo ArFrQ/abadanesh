@@ -8,7 +8,7 @@ from src import security
 from src.config import settings
 from src.crud import users as users_crud
 from src.dependencies import AsyncSessionDep
-from src.errors.users import UserInactiveError, UsernameOrPasswordInvalidError
+from src.errors import UserInactiveError, UsernameOrPasswordInvalidError
 from src.schemas.core import Token
 
 router = APIRouter(tags=["login"])
