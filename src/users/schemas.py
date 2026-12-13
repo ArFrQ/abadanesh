@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
 
-from src.models.users import UserRole
+from src.users.models import UserRole
 
 
 class UserBase(BaseModel):

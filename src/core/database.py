@@ -1,14 +1,18 @@
+from collections.abc import AsyncGenerator
+from typing import Annotated
 from urllib.parse import quote_plus
 
+from fastapi import Depends
 from sqlalchemy.ext.asyncio import (
     AsyncAttrs,
     AsyncEngine,
+    AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase, MappedAsDataclass
 
-from src.config import settings
+from src.core.config import settings
 
 
 class Base(AsyncAttrs, DeclarativeBase, MappedAsDataclass):
@@ -44,3 +48,11 @@ Session = async_sessionmaker(
     autoflush=False,
     expire_on_commit=False,
 )
+
+
+async def get_db() -> AsyncGenerator[AsyncSession]:
+    async with Session() as db:
+        yield db
+
+
+AsyncSessionDep = Annotated[AsyncSession, Depends(get_db)]

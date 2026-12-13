@@ -1,7 +1,7 @@
 import pytest
 from httpx import AsyncClient
 
-from src.config import settings
+from src.core.config import settings
 from tests.conftest import get_auth_headers
 
 
@@ -43,8 +43,9 @@ async def test_users_crud_and_role_permissions(client: AsyncClient) -> None:
     # Get current superadmin profile
     me_resp = await client.get("/users/me", headers=superadmin_headers)
     assert me_resp.status_code == 200
-    assert me_resp.json()["email"] == settings.FIRST_SUPERADMIN
-    assert me_resp.json()["role"] == "super_admin"
+    me_data = me_resp.json()
+    assert me_data["email"] == settings.FIRST_SUPERADMIN
+    assert me_data["role"] == "super_admin"
 
     # Superadmin creates a regular user
     user_resp = await client.post(
@@ -58,7 +59,7 @@ async def test_users_crud_and_role_permissions(client: AsyncClient) -> None:
             "role": "user",
         },
     )
-    assert user_resp.status_code == 200, user_resp.text
+    assert user_resp.status_code == 201, user_resp.text
     created_user = user_resp.json()
     assert created_user["full_name"] == "Ali Rezaei"
     assert created_user["role"] == "user"
@@ -135,6 +136,12 @@ async def test_users_crud_and_role_permissions(client: AsyncClient) -> None:
     )
     assert inactive_login.status_code == 400
 
+    # Superadmin cannot delete themselves
+    self_del_resp = await client.delete(
+        f"/users/{me_data['id']}", headers=superadmin_headers
+    )
+    assert self_del_resp.status_code == 403
+
     # Delete user as superadmin
     del_resp = await client.delete(
         f"/users/{created_user['id']}", headers=superadmin_headers
@@ -151,3 +158,4 @@ async def test_invalid_jwt_rejected(client: AsyncClient) -> None:
         "/users/me", headers={"Authorization": "Bearer invalid.jwt.token"}
     )
     assert resp.status_code == 401
+    assert resp.headers.get("www-authenticate") == "Bearer"

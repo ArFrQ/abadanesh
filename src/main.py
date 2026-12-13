@@ -2,30 +2,21 @@ import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 
-from src.config import settings
-from src.database import Session
-from src.initial_data import create_tables, init_db
-from src.routers import login, users
+from src.auth.router import router as auth_router
+from src.core.config import settings
+from src.core.database import Session
+from src.core.exceptions import AppError
+from src.core.init_db import create_tables, init_db
+from src.core.logging import configure_logging
+from src.users.router import router as users_router
 
-
-def _configure_logging() -> logging.Logger:
-    app_logger = logging.getLogger("src")
-    app_logger.setLevel(settings.log_level or "INFO")
-    app_logger.propagate = False
-    if not app_logger.handlers:
-        handler = logging.StreamHandler()
-        handler.setFormatter(
-            logging.Formatter("%(levelname)s %(asctime)s - %(name)s : %(message)s")
-        )
-        app_logger.addHandler(handler)
-    return logging.getLogger(__name__)
-
-
-logger = _configure_logging()
+configure_logging()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -69,11 +60,20 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(AppError)
+async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+        headers=exc.headers,
+    )
+
+
 @app.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
     """Liveness check endpoint."""
     return {"status": "ok"}
 
 
-app.include_router(login.router)
-app.include_router(users.router)
+app.include_router(auth_router)
+app.include_router(users_router)

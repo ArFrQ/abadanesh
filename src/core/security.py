@@ -1,9 +1,10 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import jwt
 from passlib.context import CryptContext  # pyright: ignore[reportMissingTypeStubs]
 
-from src.config import settings
+from src.core.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -29,4 +30,12 @@ def create_access_token(subject: int | str, expires_delta: timedelta) -> str:
         payload=to_encode,
         key=settings.SECRET_KEY,
         algorithm=ALGORITHM,
+    )
+
+
+def decode_access_token(token: str) -> dict[str, Any]:
+    return jwt.decode(  # pyright: ignore[reportUnknownMemberType]
+        jwt=token,
+        key=settings.SECRET_KEY,
+        algorithms=[ALGORITHM],
     )

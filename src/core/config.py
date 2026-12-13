@@ -4,7 +4,7 @@ from pydantic import EmailStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Config(BaseSettings):
+class Settings(BaseSettings):
     app_name: str = "Abadanesh API"
     environment: Literal["dev", "prod"] = "dev"
     SECRET_KEY: str = "dev-secret-key-change-in-production"
@@ -70,4 +70,4 @@ class Config(BaseSettings):
         return self
 
 
-settings = Config()
+settings = Settings()
