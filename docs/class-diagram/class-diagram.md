@@ -2,6 +2,10 @@
 
 Scope: report and track. Assignment to service units and technicians belongs to Release 2.
 
+> The sign-in methods and account classes below are part of the Release 1
+> design proposal. See [current authentication](../arch/arch.md#current-authentication)
+> for the implemented email and password API.
+
 ## 1. Architecture Context
 
 Abadanesh uses a **layered architecture**. The presentation layer follows **MVC** conventions, and the data access layer uses the **Repository** pattern. The design is **service-based**: entities hold data only, and business rules live in service classes.

@@ -92,6 +92,7 @@ The project's analysis and design documents are located in the `docs/` directory
 
 | Path | Description |
 |---|---|
+| [Architecture](docs/arch/arch.md) | Layered design and the [current authentication contract](docs/arch/arch.md#current-authentication). |
 | `docs/srs/srs.md` | Software Requirements Specification |
 | `docs/activity-diagram/activity-diagram.md` | Activity Diagrams |
 | `docs/class-diagram/class-diagram.md` | Class Diagram |

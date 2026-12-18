@@ -2,6 +2,10 @@
 
 Scope: report and track. ServiceUnit, Technician, assignment (Release 2) and Suggestions (Release 3) are not stored yet.
 
+> The account tables and one-time codes below describe a proposed design. See
+> [current authentication](../arch/arch.md#current-authentication) for the
+> implemented email and password API.
+
 This document describes **what information is stored**: entities, fields, identifiers, relationships and constraints. It does not describe code structure; that is the job of the Class Diagram (see section 6 for the differences).
 
 ## 1. Entities Overview

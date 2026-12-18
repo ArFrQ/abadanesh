@@ -13,8 +13,7 @@
 ```mermaid
 flowchart LR
   subgraph Reporter
-    R1["R1 Phone sign-in"] --> R2["R2 Enter code"]
-    R2 --> R3["R3 My reports"]
+    R1["R1 Email and password sign-in"] --> R3["R3 My reports"]
     R3 -->|"+ New"| R4["R4 New report"]
     R4 -->|"Submit or cancel"| R3
     R3 -->|"Open a report"| R5["R5 Report details"]
@@ -34,40 +33,25 @@ Arrows that lead back to an earlier screen (for example R4 to R3) are the return
 
 ## 2. Reporter screens
 
-### R1: Sign in with email address (US-05)
+### R1. Sign in with email and password (US-03)
 
 ```
 +------------------------------------+
 |  Abadanesh                         |
 |                                    |
-|  email address *                    |
-|  [ _________ ]                   |
-|                                    |
-|  [ Send code ]                     |
+|  Email address *                   |
+|  [ ______________ ]               |
+|  Password *                        |
+|  [ ______________ ]               |
+|  [ Sign in ]                       |
 +------------------------------------+
 ```
 
 | Sees | Enters | Response |
 |------|--------|----------|
-| email address form | email address | Goes to R2 and a code is sent by email |
+| Sign-in form | Registered email address and password | On success, goes to R3. On failure, displays an error and stays on R1. |
 
-### R2: Enter the code (US-05)
-
-```
-+------------------------------------+
-|  Enter the code sent to 0912...    |
-|  Code *                            |
-|  [ _ _ _ _ _ ]                     |
-|                                    |
-|  [ Verify ]      Resend code       |
-|                                    |
-|  ! Wrong code. Please try again.   |   <- error state
-+------------------------------------+
-```
-
-| Sees | Enters | Response |
-|------|--------|----------|
-| Code field | The one-time code (OTP) | Success: goes to R3 (an account is created automatically for a new number). Failure: "Wrong code" message |
+Both sign-in forms use the [current authentication API](../arch/arch.md#current-authentication).
 
 ### R3: My reports (US-02, US-03)
 
@@ -141,8 +125,8 @@ Arrows that lead back to an earlier screen (for example R4 to R3) are the return
 ```
 +------------------------------------+
 |  Abadanesh - Staff                 |
-|  Username *                        |
-|  [ Phone number or employee ID ]   |
+|  Email address *                   |
+|  [ ______________ ]               |
 |  Password *                        |
 |  [ ______________ ]                |
 |  [ Sign in ]                       |
@@ -153,7 +137,7 @@ Arrows that lead back to an earlier screen (for example R4 to R3) are the return
 
 | Sees | Enters | Response |
 |------|--------|----------|
-| Sign-in form. The username field says it accepts a phone number or an employee ID | Username and password | Success: goes to C2. Failure: error message and the user stays signed out |
+| Staff sign-in form | Registered email address and password | On success, goes to C2 for authorized staff. On failure, displays an error and stays on C1. |
 
 ### C2: Incoming reports (US-12)
 

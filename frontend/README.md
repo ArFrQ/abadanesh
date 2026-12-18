@@ -1,6 +1,11 @@
 # Abadanesh Frontend
 
-React + TypeScript + Vite frontend for Abadanesh. Currently implements reporter sign-in.
+React + TypeScript + Vite frontend for Abadanesh. The API client and auth
+context support email and password sign-in. The app still shows the Vite starter
+screen.
+
+See the [authentication contract](../docs/arch/arch.md#current-authentication)
+for the login form fields, bearer token, and user profile endpoint.
 
 ## Prerequisites
 - Node.js 20.19+ (or 22.12+)
@@ -32,6 +37,5 @@ npx vitest run
 src/
 ├── api/     # axios client and backend calls (login, getMe)
 ├── auth/    # token storage / auth context
-├── pages/   # LoginPage, HomePage
 └── tests/   # Vitest setup and tests
 ```

@@ -133,11 +133,54 @@ For example, the `IssueController` exposes operations corresponding to:
                                        resolved
   ------------------------------------------------------------------------
 
-These are conceptual operation names. Their actual HTTP methods and URL
-paths will be defined when the API is designed.
+These issue operations are conceptual. The implemented authentication endpoints
+are described below.
 
 The frontend does not call services or repositories directly. It
 communicates with the backend through this HTTP interface.
+
+### Current Authentication
+
+Sign-in uses an existing account's email and password. Send the email in the
+`username` form field and the password in the `password` field.
+
+```http
+POST /login/access-token
+Content-Type: application/x-www-form-urlencoded
+
+username=user%40example.com&password=example-password
+```
+
+For an active account with valid credentials, the backend returns `200 OK`
+with a JSON response containing an expiring JWT.
+
+```json
+{
+  "access_token": "<JWT_TOKEN>",
+  "token_type": "bearer"
+}
+```
+
+Send the token in the `Authorization` header for protected requests.
+`GET /users/me` returns the authenticated user's profile.
+
+```http
+GET /users/me
+Authorization: Bearer <JWT_TOKEN>
+```
+
+The backend stores and verifies password hashes with bcrypt. It checks account
+status at login. For protected requests, it validates the JWT signature and
+expiry and checks that the account is still active. Use HTTPS for credentials
+and tokens in deployed environments.
+
+The frontend API client submits the form and reads `access_token`.
+`AuthContext` stores the token in local storage and fetches the profile, and
+the API client attaches the bearer header to subsequent requests.
+
+Phone-based one-time codes appear in the proposed account design. The current
+API implements email and password sign-in and exposes the roles `user` and
+`super_admin`. Reporter and Coordinator are roles in the product design.
 
 ## 3. Business Logic Layer
 
@@ -227,11 +270,9 @@ For example, `IssueService` exposes the following operations:
   `confirmResolution(issueId, reporterId)`            Confirm issue resolution
   ---------------------------------------------------------------------------------------
 
-Similarly, `AuthService` exposes operations such as:
-
--   `sendOneTimeCode(phoneNumber)`
--   `verifyOneTimeCode(phoneNumber, code)`
--   `verifyPassword(username, password)`
+For [current authentication](#current-authentication), the login endpoint calls
+`AuthService.login(email, password)`. The service verifies the credentials
+and account status before issuing an access token.
 
 The services are the interface through which the Presentation Layer
 accesses application functionality.
