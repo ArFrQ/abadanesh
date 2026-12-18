@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getMe, login as apiLogin, type User } from "../api/auth";
 import { clearToken, getToken, setToken } from "./tokenStorage";
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean; // true while we check an existing token
-  login: (username: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -13,27 +13,43 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [storedToken] = useState(getToken);
+  const [loading, setLoading] = useState(Boolean(storedToken));
+  const loginAttempt = useRef(0);
 
   // On page load: if a token is stored, try to restore the session
   useEffect(() => {
-    if (!getToken()) {
-      setLoading(false);
-      return;
-    }
-    getMe()
-      .then(setUser)
-      .catch(() => clearToken()) // token expired or invalid
-      .finally(() => setLoading(false));
-  }, []);
+    if (!storedToken) return;
 
-  async function login(username: string, password: string) {
-    const token = await apiLogin(username, password);
+    let active = true;
+    getMe(storedToken)
+      .then((profile) => {
+        if (active && getToken() === storedToken) setUser(profile);
+      })
+      .catch(() => {
+        if (active && getToken() === storedToken) clearToken();
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [storedToken]);
+
+  async function login(email: string, password: string) {
+    const attempt = ++loginAttempt.current;
+    const token = await apiLogin(email, password);
+    const profile = await getMe(token);
+
+    if (attempt !== loginAttempt.current) return;
     setToken(token);
-    setUser(await getMe());
+    setUser(profile);
   }
 
   function logout() {
+    loginAttempt.current++;
     clearToken();
     setUser(null);
   }

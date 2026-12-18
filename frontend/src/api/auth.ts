@@ -14,14 +14,15 @@ export interface User {
   is_active: boolean;
 }
 
-export async function login(username: string, password: string): Promise<string> {
-  // The backend expects form data, not JSON
-  const body = new URLSearchParams({ username, password });
+export async function login(email: string, password: string): Promise<string> {
+  const body = new URLSearchParams({ username: email, password });
   const { data } = await client.post<TokenResponse>("/login/access-token", body);
   return data.access_token;
 }
 
-export async function getMe(): Promise<User> {
-  const { data } = await client.get<User>("/users/me");
+export async function getMe(token?: string): Promise<User> {
+  const { data } = await client.get<User>("/users/me", {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
   return data;
 }

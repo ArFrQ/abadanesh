@@ -175,8 +175,8 @@ expiry and checks that the account is still active. Use HTTPS for credentials
 and tokens in deployed environments.
 
 The frontend API client submits the form and reads `access_token`.
-`AuthContext` stores the token in local storage and fetches the profile, and
-the API client attaches the bearer header to subsequent requests.
+`AuthContext` uses that token to fetch the profile before saving it in local
+storage. The API client attaches the stored token to subsequent requests.
 
 Phone-based one-time codes appear in the proposed account design. The current
 API implements email and password sign-in and exposes the roles `user` and
